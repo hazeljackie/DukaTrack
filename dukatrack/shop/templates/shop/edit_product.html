@@ -1,0 +1,10 @@
+{% extends 'shop/base.html' %}
+{% load shop_extras %}
+{% block content %}
+<h2>{{ t.edit_product }}: {{ product|pname:lang }}</h2>
+<form method="post">
+  {% csrf_token %}
+  {{ form.as_p }}
+  <button type="submit">{{ t.save }}</button>
+</form>
+{% endblock %}

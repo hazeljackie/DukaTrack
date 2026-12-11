@@ -1,0 +1,26 @@
+{% extends 'shop/base.html' %}
+{% load shop_extras %}
+{% block content %}
+<h2>{{ t.my_products }}</h2>
+{% for m in messages %}<p class="msg err">{{ m }}</p>{% endfor %}
+<ul>
+{% for p in products %}
+    <li>{{ p|pname:lang }}: <span class="badge {% if p.quantity == 0 %}out{% elif p.quantity <= p.low_stock_level %}low{% else %}ok{% endif %}">{{ p.quantity }} {{ t.left }}</span>
+    {% if user.is_superuser %}
+    <span style="float:right">
+      <a href="{% url 'edit_product' p.pk %}" style="color:var(--green2);font-weight:700;text-decoration:none">✏️ {{ t.edit }}</a>
+     <form method="post" action="{% url 'delete_product' p.pk %}"
+      data-confirm="{% if lang == 'sw' %}Futa bidhaa hii?{% else %}Delete this product?{% endif %}"
+      onsubmit="return confirm(this.dataset.confirm);"
+      style="display:inline;background:none;padding:0;box-shadow:none">
+        {% csrf_token %}
+        <button type="submit" style="padding:4px 10px;font-size:13px;background:#dc2626;box-shadow:none">🗑️ {% if lang == 'sw' %}Futa{% else %}Delete{% endif %}</button>
+      </form>
+    </span>
+    {% endif %}<br>
+    <small>{{ t.buying }}: KES {{ p.buying_price|floatformat:0 }} · {{ t.selling }}: KES {{ p.selling_price|floatformat:0 }}</small></li>
+{% empty %}
+  <li>{{ t.no_products }}</li>
+{% endfor %}
+</ul>
+{% endblock %}

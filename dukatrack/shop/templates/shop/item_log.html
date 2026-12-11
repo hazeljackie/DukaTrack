@@ -1,0 +1,60 @@
+
+{% extends 'shop/base.html' %}
+{% load shop_extras %}
+
+{% block content %}
+
+<h2>{% if lang == 'sw' %}Kumbukumbu ya Bidhaa{% else %}Item Log{% endif %}</h2>
+
+<form method="get" style="margin-bottom:12px; padding:12px">
+    <select name="product" onchange="this.form.submit()">
+        <option value="">
+            {% if lang == 'sw' %}Bidhaa zote{% else %}All products{% endif %}
+        </option>
+
+        {% for p in products %}
+        <option value="{{ p.pk }}" {% if selected == p.pk|stringformat:"s" %}selected{% endif %}>
+            {{ p|pname:lang }}
+        </option>
+        {% endfor %}
+    </select>
+</form>
+
+<ul>
+    {% for l in logs %}
+    <li>
+        {% if l.product %}
+            {{ l.product|pname:lang }}
+        {% else %}
+            {{ l.product_name }}
+        {% endif %}
+
+       <span style="float:right; font-weight:700">
+            {% if l.change > 0 %}
+                <span style="color:var(--green2)">{{ l.change|stringformat:"+d" }}</span>
+            {% else %}
+                <span style="color:#dc2626">{{ l.change|stringformat:"+d" }}</span>
+            {% endif %}
+
+            <small>
+                {% if l.action == 'add' %}
+                    {% if lang == 'sw' %}Bidhaa mpya{% else %}Product added{% endif %}
+                {% elif l.action == 'in' %}
+                    {% if lang == 'sw' %}Stock imeongezeka{% else %}Stock in{% endif %}
+                {% else %}
+                    {% if lang == 'sw' %}Stock imepungua{% else %}Stock out{% endif %}
+                {% endif %}
+
+                · {{ l.created|date:"d M Y, H:i" }}
+                · {{ l.quantity_after }} {{ l.left }}
+            </small>
+        </span>
+    </li>
+
+    {% empty %}
+    <li>
+        {% if lang == 'sw' %}Hakuna kumbukumbu bado{% else %}No log entries yet{% endif %}
+    </li>
+    {% endfor %}
+</ul>
+{% endblock %}

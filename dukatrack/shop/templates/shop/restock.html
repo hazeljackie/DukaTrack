@@ -1,0 +1,22 @@
+{% extends 'shop/base.html' %}
+{% load shop_extras %}
+{% block content %}
+<h2>{{ t.restock_title }}</h2>
+{% for m in messages %}<p class="msg">{{ m }}</p>{% endfor %}
+<form method="post">
+  {% csrf_token %}
+  {{ form.as_p }}
+  <button type="submit">{{ t.save }}</button>
+</form>
+
+<h3>{{ t.restock_log }}</h3>
+<ul>
+{% for r in log %}
+  <li>{{ r.product|pname:lang }} +{{ r.quantity }}
+    <strong style="float:right">@ KES {{ r.unit_cost|floatformat:0 }}</strong><br>
+    <small>{{ r.date|date:"d M Y, H:i" }}</small></li>
+{% empty %}
+  <li>{{ t.no_restocks }}</li>
+{% endfor %}
+</ul>
+{% endblock %}

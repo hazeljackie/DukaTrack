@@ -1,0 +1,30 @@
+{% extends 'shop/base.html' %}
+{% load shop_extras %}
+{% block content %}
+<div class="hero">
+  <h2>{{ t.today }}</h2>
+  <p>{% now "l, j F Y" %}</p>
+</div>
+
+<div class="cards">
+  <div class="card"><h3>💰 {{ t.sales }}</h3><p>KES {{ total_sales }}</p></div>
+  <div class="card"><h3>📈 {{ t.profit }}</h3><p>KES {{ total_profit }}</p></div>
+  <div class="card"><h3>🧾 {{ t.sales_made }}</h3><p>{{ count }}</p></div>
+</div>
+
+<h3>⚠️ {{ t.low_stock }}</h3>
+{% for p in low_stock %}
+  <div class="alert">{{ p|pname:lang }}: {{ p.quantity }} {{ t.left }}. {{ t.restock }}</div>
+{% empty %}
+  <div class="ok">✅ {{ t.well_stocked }}</div>
+{% endfor %}
+
+<h3>{{ t.recent }}</h3>
+<ul>
+{% for s in recent %}
+  <li>{{ s.product|pname:lang }} × {{ s.quantity }} <strong style="float:right">KES {{ s.total }}</strong></li>
+{% empty %}
+  <li>{{ t.no_sales }}</li>
+{% endfor %}
+</ul>
+{% endblock %}

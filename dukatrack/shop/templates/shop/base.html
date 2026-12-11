@@ -1,0 +1,192 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>DukaTrack</title>
+<style>
+  :root { --green:#15803d; --green2:#16a34a; --dark:#0b3d20; --bg:#f1f6f2; --muted:#6b7a72; }
+  * { box-sizing:border-box; }
+  body { margin:0; font-family:'Segoe UI',system-ui,Arial,sans-serif; background:var(--bg); color:#1f2a24; line-height:1.5; }
+
+  header { position:sticky; top:0; z-index:10; background:linear-gradient(120deg,var(--dark),var(--green)); box-shadow:0 4px 14px #0003; }
+  .bar { max-width:860px; margin:0 auto; padding:12px 16px; display:flex; align-items:center; justify-content:space-between; gap:10px; }
+  .brand { color:#fff; text-decoration:none; font-size:22px; font-weight:800; letter-spacing:.3px; }
+  .tools { display:flex; gap:8px; align-items:center; }
+  .pill { background:#ffffff2e; color:#fff; border:none; text-decoration:none; font-weight:700; font-size:13px; padding:7px 14px; border-radius:999px; cursor:pointer; width:auto; }
+  .pill:hover { background:#ffffff4d; }
+  nav { max-width:860px; margin:0 auto; padding:0 12px 10px; display:flex; gap:6px; overflow-x:auto; }
+  nav a { color:#d6f3e1; text-decoration:none; font-weight:600; padding:8px 16px; border-radius:999px; white-space:nowrap; }
+  nav a:hover { background:#ffffff26; color:#fff; }
+  nav a.active { background:#fff; color:var(--dark); }
+
+  .wrap { max-width:860px; margin:22px auto; padding:0 16px; }
+  h2 { margin:0 0 16px; color:var(--dark); }
+  h3 { margin:28px 0 10px; color:var(--dark); }
+
+  .hero { background:linear-gradient(120deg,var(--dark),var(--green2)); color:#fff; border-radius:18px; padding:22px; margin-bottom:18px; box-shadow:0 8px 24px #15803d40; }
+  .hero h2 { color:#fff; margin:0; }
+  .hero p { margin:4px 0 0; opacity:.85; }
+
+  .cards { display:grid; grid-template-columns:repeat(auto-fit,minmax(170px,1fr)); gap:14px; }
+  .card { background:#fff; padding:18px; border-radius:16px; box-shadow:0 2px 12px #0000001a; border-top:5px solid var(--green2); transition:transform .15s; }
+  .card:hover { transform:translateY(-3px); }
+  .card h3 { margin:0; font-size:12px; color:var(--muted); text-transform:uppercase; letter-spacing:.9px; }
+  .card p { margin:8px 0 0; font-size:26px; font-weight:800; color:var(--green); }
+
+  .alert { background:#fff4e0; border-left:6px solid var(--amber,#f59e0b); padding:12px 14px; margin:8px 0; border-radius:10px; font-weight:600; }
+  .ok { background:#e6f6ec; padding:12px 14px; border-radius:10px; color:var(--dark); }
+
+  ul { background:#fff; border-radius:16px; padding:6px 20px; list-style:none; box-shadow:0 2px 12px #0000001a; }
+  ul li { padding:13px 0; border-bottom:1px solid #eef2ef; }
+  ul li:last-child { border-bottom:none; }
+
+  form { background:#fff; padding:22px; border-radius:16px; box-shadow:0 2px 12px #0000001a; }
+  form p { margin:0 0 14px; display:flex; flex-direction:column; }
+  .helptext { display:none; }
+  label { font-weight:600; margin-bottom:6px; }
+  input, select { padding:12px; border:1px solid #cfd8d2; border-radius:12px; font-size:16px; width:100%; background:#fafcfb; }
+  input:focus, select:focus { outline:3px solid #bbf7d0; border-color:var(--green2); }
+  button { background:linear-gradient(120deg,var(--green),var(--green2)); color:#fff; border:none; padding:13px 28px; border-radius:12px; font-size:16px; font-weight:700; cursor:pointer; box-shadow:0 4px 12px #15803d40; }
+  button:hover { filter:brightness(.92); }
+  .logout-form { background:none; padding:0; box-shadow:none; display:inline; }
+  .logout-form button { box-shadow:none; background:#ffffff2e; padding:7px 14px; font-size:13px; border-radius:999px; }
+
+  p.msg { background:#e3f4ea; border-left:6px solid var(--green2); padding:12px; border-radius:10px; font-weight:600; }
+  p.msg.err { background:#fde8e8; border-left-color:#dc2626; }
+
+  .filter { display:flex; gap:12px; flex-wrap:wrap; align-items:flex-end; }
+  .filter div { display:flex; flex-direction:column; flex:1; min-width:140px; }
+
+  .auth { max-width:420px; margin:30px auto; }
+  .auth-top { text-align:center; margin-bottom:18px; }
+  .auth-top .logo { width:70px; height:70px; margin:0 auto 10px; border-radius:20px; background:linear-gradient(120deg,var(--dark),var(--green2)); display:flex; align-items:center; justify-content:center; font-size:34px; box-shadow:0 8px 20px #15803d50; }
+  .auth-top h2 { margin:0; }
+  .auth-top p { margin:4px 0 0; color:var(--muted); }
+  .auth button { width:100%; }
+
+  footer { text-align:center; color:var(--muted); font-size:13px; padding:26px 0 30px; }
+
+  @media (max-width:600px) {
+    .brand { font-size:19px; }
+    .wrap { margin:14px auto; }
+    .card p { font-size:22px; }
+    form button { width:100%; }
+    .logout-form button { width:auto; }
+      nav{position:fixed;bottom:0;left:0;right:0;z-index:50;display:flex;gap:4px;overflow-x:auto;background:#14532d;padding:8px}
+  nav a{white-space:nowrap}
+  .wrap{padding-bottom:80px}
+  }
+  /* Mouse-following background glow */
+  body {
+    background:
+      radial-gradient(520px circle at var(--mx, 50%) var(--my, 20%), #86efac99, transparent 65%),
+      var(--bg);
+    background-attachment: fixed;
+  }
+
+  /* Hover effects */
+  nav a, .pill, button, .card, .alert, input, select { transition: all .25s ease; }
+
+  nav a:hover { background:#ffffff40; transform:translateY(-2px); }
+  .pill:hover { background:#f59e0b; color:#fff; transform:translateY(-2px); }
+
+  button:hover {
+    background: linear-gradient(120deg,#f59e0b,#f97316);
+    box-shadow: 0 8px 18px #f59e0b66;
+    transform: translateY(-2px);
+    filter: none;
+  }
+  button:active { transform: translateY(0) scale(.97); }
+
+  .card:hover { transform:translateY(-6px); box-shadow:0 14px 28px #15803d33; border-top-color:#f59e0b; }
+  .alert:hover { transform:translateX(6px); }
+  ul li { transition: background .2s, padding-left .2s; }
+  ul li:hover { background:#f0fdf4; padding-left:10px; }
+  input:hover, select:hover { border-color:#16a34a; }
+  .badge{padding:2px 10px;border-radius:999px;font-size:12px;font-weight:700}
+.badge.ok{background:#dcfce7;color:#166534}
+.badge.low{background:#fef3c7;color:#92400e}
+.badge.out{background:#fee2e2;color:#991b1b}
+html[data-theme="dark"] .badge.ok{background:#12301f;color:#bbf7d0}
+html[data-theme="dark"] .badge.low{background:#3a2c0e;color:#fde68a}
+html[data-theme="dark"] .badge.out{background:#3b1515;color:#fecaca}
+  /* Dark mode */
+  html[data-theme="dark"] { --bg:#0e1712; --muted:#9fb3a7; }
+  html[data-theme="dark"] body { color:#e6f4ec;
+    background: radial-gradient(520px circle at var(--mx,50%) var(--my,20%), #16a34a40, transparent 65%), var(--bg);
+    background-attachment: fixed; }
+  html[data-theme="dark"] h2, html[data-theme="dark"] h3 { color:#d1fae5; }
+  html[data-theme="dark"] .card h3 { color:var(--muted); }
+  html[data-theme="dark"] .card, html[data-theme="dark"] ul, html[data-theme="dark"] form,
+  html[data-theme="dark"] .tbl { background:#16231b; box-shadow:0 2px 12px #0006; }
+  html[data-theme="dark"] ul li, html[data-theme="dark"] .tbl td { border-bottom-color:#22352a; }
+  html[data-theme="dark"] ul li:hover { background:#1c2e23; }
+  html[data-theme="dark"] .tbl th { background:#12301f; color:#bbf7d0; }
+  html[data-theme="dark"] input, html[data-theme="dark"] select { background:#0f1a14; color:#e6f4ec; border-color:#2f4a3a; }
+  html[data-theme="dark"] .ok, html[data-theme="dark"] p.msg { background:#12301f; color:#bbf7d0; }
+  html[data-theme="dark"] .alert { background:#3a2c0e; color:#fde68a; }
+  html[data-theme="dark"] p.msg.err { background:#3b1515; color:#fecaca; }
+</style>
+<script>
+  try { var t = localStorage.getItem('theme'); if (t) document.documentElement.setAttribute('data-theme', t); } catch (e) {}
+</script>
+</head>
+<body>
+<header>
+  <div class="bar">
+    <a class="brand" href="{% url 'home' %}">🛒 DukaTrack</a>
+    <div class="tools">
+      <button type="button" class="pill" id="themeBtn" style="box-shadow:none">🌙</button>
+      {% if lang == 'en' %}
+        <a class="pill" href="{% url 'set_lang' 'sw' %}">SW</a>
+      {% else %}
+        <a class="pill" href="{% url 'set_lang' 'en' %}">EN</a>
+      {% endif %}
+      {% if user.is_authenticated %}
+        <form method="post" action="{% url 'logout' %}" class="logout-form">
+          {% csrf_token %}
+          <button type="submit" class="pill">Logout</button>
+        </form>
+      {% endif %}
+    </div>
+  </div>
+  {% if user.is_authenticated %}
+  <nav>
+    {% with page=request.resolver_match.url_name %}
+    <a href="{% url 'dashboard' %}" class="{% if page == 'dashboard' or page == 'home' %}active{% endif %}">{{ t.dashboard }}</a>
+    <a href="{% url 'product_list' %}" class="{% if page == 'product_list' %}active{% endif %}">{{ t.products }}</a>
+    <a href="{% url 'add_product' %}" class="{% if page == 'add_product' %}active{% endif %}">{{ t.add_product }}</a>
+    <a href="{% url 'record_sale' %}" class="{% if page == 'record_sale' %}active{% endif %}">{{ t.record_sale }}</a>
+    <a href="{% url 'history' %}" class="{% if page == 'history' %}active{% endif %}">{{ t.history }}</a>
+    <a href="{% url 'reports' %}" class="{% if page == 'reports' or page == 'add_expense' %}active{% endif %}">{{ t.reports }}</a>
+    <a href="{% url 'restock' %}" class="{% if page == 'restock' %}active{% endif %}">{{ t.restock_nav }}</a>
+    <a href="{% url 'item_log' %}" class="{% if page == 'item_log' %}active{% endif %}">{% if lang == 'sw' %}Kumbukumbu{% else %}Item Log{% endif %}</a>
+    {% endwith %}
+  </nav>
+  {% endif %}
+</header>
+<main class="wrap">
+{% block content %}{% endblock %}
+</main>
+<footer>DukaTrack · {{ t.footer }} 🇰🇪</footer>
+<script>
+  document.addEventListener('mousemove', function (e) {
+    document.body.style.setProperty('--mx', e.clientX + 'px');
+    document.body.style.setProperty('--my', e.clientY + 'px');
+  });
+
+  var btn = document.getElementById('themeBtn');
+  function paint() {
+    btn.textContent = document.documentElement.getAttribute('data-theme') === 'dark' ? '☀️' : '🌙';
+  }
+  btn.addEventListener('click', function () {
+    var next = document.documentElement.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
+    document.documentElement.setAttribute('data-theme', next);
+    try { localStorage.setItem('theme', next); } catch (e) {}
+    paint();
+  });
+  paint();
+</script>
+</body>
+</html>

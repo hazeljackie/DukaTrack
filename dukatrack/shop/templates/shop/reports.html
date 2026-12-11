@@ -1,0 +1,94 @@
+{% extends 'shop/base.html' %}
+{% block content %}
+<style>
+  .tbl { width:100%; border-collapse:collapse; background:#fff; border-radius:16px; overflow:hidden; box-shadow:0 2px 12px #0000001a; }
+  .tbl th { background:#e6f6ec; color:var(--dark); padding:10px 12px; font-size:13px; text-align:right; }
+  .tbl td { padding:10px 12px; border-bottom:1px solid #eef2ef; text-align:right; }
+  .tbl th:first-child, .tbl td:first-child { text-align:left; }
+  .scroll { overflow-x:auto; }
+  .neg { color:#dc2626 !important; }
+  .yearnav { display:flex; gap:10px; flex-wrap:wrap; margin-bottom:16px; }
+  .btnlink { background:var(--green2); color:#fff; text-decoration:none; font-weight:700; padding:9px 16px; border-radius:999px; transition:all .25s; }
+  .btnlink:hover { background:#f59e0b; transform:translateY(-2px); }
+</style>
+
+<div class="hero">
+  <h2>{{ t.reports }} {{ year }}</h2>
+  <p>{{ t.monthly }}</p>
+</div>
+
+<div class="yearnav">
+  <a class="btnlink" href="?year={{ year|add:'-1' }}">‹ {{ year|add:'-1' }}</a>
+  <a class="btnlink" href="?year={{ year|add:'1' }}">{{ year|add:'1' }} ›</a>
+  <a class="btnlink" href="{% url 'add_expense' %}">+ {{ t.add_expense }}</a>
+</div>
+
+<div class="cards">
+  <div class="card"><h3>💰 {{ t.sales }}</h3><p>KES {{ total_sales|floatformat:0 }}</p></div>
+  <div class="card"><h3>📈 {{ t.profit }}</h3><p>KES {{ total_profit|floatformat:0 }}</p></div>
+  <div class="card"><h3>🧾 {{ t.expenses }}</h3><p>KES {{ total_expenses|floatformat:0 }}</p></div>
+  <div class="card"><h3>🏆 {{ t.net_profit }}</h3><p class="{% if net < 0 %}neg{% endif %}">KES {{ net|floatformat:0 }}</p></div>
+</div>
+{{ chart_data|json_script:"chartdata" }}
+<h3>📊 {{ t.trend }}</h3>
+<div class="card"><canvas id="trend" height="130"></canvas></div>
+<h3>🏅 {{ t.by_product }}</h3>
+<div class="card"><canvas id="prod" height="130"></canvas></div>
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.7/dist/chart.umd.min.js"></script>
+<script>
+  var d = JSON.parse(document.getElementById('chartdata').textContent);
+  new Chart(document.getElementById('trend'), {
+    type: 'line',
+    data: { labels: d.labels, datasets: [
+      {label: '{{ t.sales }}', data: d.sales, borderColor:'#16a34a', backgroundColor:'#16a34a22', fill:true, tension:.35},
+      {label: '{{ t.profit }}', data: d.profit, borderColor:'#f59e0b', tension:.35},
+      {label: '{{ t.expenses }}', data: d.expenses, borderColor:'#dc2626', tension:.35}
+    ]},
+    options: { responsive:true, plugins:{legend:{position:'bottom'}} }
+  });
+  new Chart(document.getElementById('prod'), {
+    type: 'bar',
+    data: { labels: d.p_labels, datasets: [{label:'{{ t.profit }}', data: d.p_profit, backgroundColor:'#16a34a'}] },
+    options: { responsive:true, plugins:{legend:{display:false}} }
+  });
+</script>
+
+<h3>{{ t.monthly }}</h3>
+<div class="scroll">
+<table class="tbl">
+  <tr><th>{{ t.month }}</th><th>{{ t.sales }}</th><th>{{ t.profit }}</th><th>{{ t.expenses }}</th><th>{{ t.net_profit }}</th></tr>
+  {% for r in months %}
+  <tr>
+    <td>{{ r.name }}</td>
+    <td>{{ r.sales|floatformat:0 }}</td>
+    <td>{{ r.profit|floatformat:0 }}</td>
+    <td>{{ r.expenses|floatformat:0 }}</td>
+    <td class="{% if r.net < 0 %}neg{% endif %}"><strong>{{ r.net|floatformat:0 }}</strong></td>
+  </tr>
+  {% endfor %}
+</table>
+</div>
+
+<h3>{{ t.by_product }}</h3>
+<div class="scroll">
+<table class="tbl">
+  <tr><th>{{ t.products }}</th><th>{{ t.units }}</th><th>{{ t.revenue }}</th><th>{{ t.profit }}</th></tr>
+  {% for p in product_rows %}
+  <tr><td>{{ p.name }}</td><td>{{ p.units }}</td><td>{{ p.revenue|floatformat:0 }}</td><td><strong>{{ p.profit|floatformat:0 }}</strong></td></tr>
+  {% empty %}
+  <tr><td colspan="4">{{ t.no_results }}</td></tr>
+  {% endfor %}
+</table>
+</div>
+
+<h3>{{ t.recent_expenses }}</h3>
+<ul>
+{% for e in expenses %}
+  <li>{{ e.get_category_display }}{% if e.description %}: {{ e.description }}{% endif %}
+    <strong style="float:right">KES {{ e.amount|floatformat:0 }}</strong><br>
+    <small>{{ e.date|date:"d M Y" }}</small></li>
+{% empty %}
+  <li>{{ t.no_expenses }}</li>
+{% endfor %}
+</ul>
+{% endblock %}

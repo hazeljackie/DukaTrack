@@ -1,0 +1,23 @@
+{% extends 'shop/base.html' %}
+{% load shop_extras %}
+{% block content %}
+<h2>{{ t.history_title }}</h2>
+<form method="get" class="filter">
+  <div><label>{{ t.from }}</label><input type="date" name="start" value="{{ start }}"></div>
+  <div><label>{{ t.to }}</label><input type="date" name="end" value="{{ end }}"></div>
+  <button type="submit">{{ t.filter }}</button>
+</form>
+<div class="cards" style="margin-top:16px">
+  <div class="card"><h3>{{ t.sales }}</h3><p>KES {{ total }}</p></div>
+  <div class="card"><h3>{{ t.profit }}</h3><p>KES {{ profit }}</p></div>
+</div>
+<ul style="margin-top:16px">
+{% for s in sales %}
+  <li>{{ s.product|pname:lang }} × {{ s.quantity }}
+    <strong style="float:right">KES {{ s.total }}</strong><br>
+    <small>{{ s.date|date:"d M Y, H:i" }}</small></li>
+{% empty %}
+  <li>{{ t.no_results }}</li>
+{% endfor %}
+</ul>
+{% endblock %}

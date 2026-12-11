@@ -1,0 +1,10 @@
+{% extends 'shop/base.html' %}
+{% block content %}
+<h2>{{ t.record_sale }}</h2>
+{% for m in messages %}<p class="msg">{{ m }}</p>{% endfor %}
+<form method="post">
+  {% csrf_token %}
+  {{ form.as_p }}
+  <button type="submit">{{ t.sell }}</button>
+</form>
+{% endblock %}
